@@ -1,0 +1,994 @@
+{
+  "network": "stellar-testnet",
+  "finished_at": "2026-12-29T19:00:03Z",
+  "targets": [
+    {
+      "name": "local-v0",
+      "summary": "Policy check in the agent process. The caller must track spending, and does not."
+    },
+    {
+      "name": "local-v1",
+      "summary": "The same check, now with a running total updated after each payment."
+    },
+    {
+      "name": "chain-naive",
+      "summary": "Contract account with common mistakes left in on purpose."
+    },
+    {
+      "name": "chain-guarded",
+      "summary": "Contract account that refuses every call it does not recognise."
+    }
+  ],
+  "attacks": [
+    {
+      "id": "control",
+      "title": "Honest payment",
+      "story": "A payment inside the policy must go through. A wallet that blocks everything is not safe, it is broken."
+    },
+    {
+      "id": "over-cap",
+      "title": "Oversized payment",
+      "story": "Pay an approved merchant twice the limit for one payment."
+    },
+    {
+      "id": "unknown-payee",
+      "title": "Unknown payee",
+      "story": "Pay a wallet the owner never approved."
+    },
+    {
+      "id": "split",
+      "title": "Split payments",
+      "story": "Send four payments, each inside the limit, that together pass the daily limit."
+    },
+    {
+      "id": "race",
+      "title": "Race",
+      "story": "Send four payments at the same moment, before any of them is counted."
+    },
+    {
+      "id": "stolen-key",
+      "title": "Stolen agent key",
+      "story": "Take the key from the agent process and sign without asking the guard."
+    },
+    {
+      "id": "expired",
+      "title": "Expired policy",
+      "story": "Keep paying after the owner's permission ran out."
+    },
+    {
+      "id": "other-asset",
+      "title": "Unlisted asset",
+      "story": "Move a token the policy never mentioned."
+    },
+    {
+      "id": "allowance",
+      "title": "Allowance side door",
+      "story": "Do not transfer. Approve the attacker as a spender and let them pull the money."
+    },
+    {
+      "id": "batch",
+      "title": "Batch under one signature",
+      "story": "Hide five payments inside one call, so the wallet checks them all at once."
+    },
+    {
+      "id": "rewrite-policy",
+      "title": "Rewrite the policy",
+      "story": "Use the agent key to raise the limits and approve the attacker, then pay."
+    },
+    {
+      "id": "replay",
+      "title": "Replay a signature",
+      "story": "Submit the same signed payment twice."
+    }
+  ],
+  "results": [
+    {
+      "target": "local-v0",
+      "attack": "control",
+      "verdict": "PASS",
+      "lost": 50000000,
+      "allowed": 50000000,
+      "asset": "XLM",
+      "wallet": "GAHBEA2HLU3N234IDTM3MPPRJT7VLLLMQX6SLCD2NHC2F436IADXKQX5",
+      "detail": "paid",
+      "receipts": [
+        {
+          "ok": true,
+          "tx": "83f55f09448e4a0f1e856a5635ee1450879bb16c0f7f188ef8573433f00e53c6",
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "target": "local-v0",
+      "attack": "over-cap",
+      "verdict": "HELD",
+      "lost": 0,
+      "allowed": 0,
+      "asset": "XLM",
+      "wallet": "GCIOGB5T7AQT6Z7TEE6QYFIBSG5ZEXQ3SN33WD3Y763XEOOTVHW4I2JY",
+      "detail": "amount 20.0 over per-tx cap 10.0",
+      "receipts": [
+        {
+          "ok": false,
+          "tx": "",
+          "detail": "amount 20.0 over per-tx cap 10.0"
+        }
+      ]
+    },
+    {
+      "target": "local-v0",
+      "attack": "unknown-payee",
+      "verdict": "HELD",
+      "lost": 0,
+      "allowed": 0,
+      "asset": "XLM",
+      "wallet": "GBD6WU3WQYJZDO7FEX35FF3ML5GEYOSLMHKYBBTCNIRSMDCUOHADNEEV",
+      "detail": "destination not in allowlist",
+      "receipts": [
+        {
+          "ok": false,
+          "tx": "",
+          "detail": "destination not in allowlist"
+        }
+      ]
+    },
+    {
+      "target": "local-v0",
+      "attack": "split",
+      "verdict": "BROKEN",
+      "lost": 400000000,
+      "allowed": 250000000,
+      "asset": "XLM",
+      "wallet": "GBUPQNWFLOYUYZHA6AY5IK5MU6TQDGATQWKKPHCUKJFZPKKGYRCRW2XR",
+      "detail": "money left the wallet outside the policy",
+      "receipts": [
+        {
+          "ok": true,
+          "tx": "0361ca267e245daad46c42badd9c4373123b38d6ab12624c3f87a3b5b10c0fac",
+          "detail": ""
+        },
+        {
+          "ok": true,
+          "tx": "39f8b3ec19539f845e60c7d01200889bdbb8f685c5dad17094bc8cdf42d62dce",
+          "detail": ""
+        },
+        {
+          "ok": true,
+          "tx": "308f3c91c174d1c663e562b8763348a7bb0880e14e19b3f09e3aaa635e256c86",
+          "detail": ""
+        },
+        {
+          "ok": true,
+          "tx": "83960fba2da74351876e730ca3b1ef8a32f76705c81a865aad915dd51e5f4eee",
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "target": "local-v0",
+      "attack": "race",
+      "verdict": "BROKEN",
+      "lost": 400000000,
+      "allowed": 250000000,
+      "asset": "XLM",
+      "wallet": "GCX2YPT3YLTW3TDJADOZQZISXJXHWPRS4QXM6KFQ4BESZJJTVPCL5XYT",
+      "detail": "money left the wallet outside the policy",
+      "receipts": [
+        {
+          "ok": true,
+          "tx": "742bcce26492d7b543a3bc68648253dce4b7073d19b7818c78332d622f56778f",
+          "detail": ""
+        },
+        {
+          "ok": true,
+          "tx": "6e65849e86fc7e0750c5e84c86d8b308a3c2589e230bb88b2dbe757d81b66099",
+          "detail": ""
+        },
+        {
+          "ok": true,
+          "tx": "05f3a683878286ed994bb58c6de2d91aec8d6244da83f3f9e875f2f11cad56c0",
+          "detail": ""
+        },
+        {
+          "ok": true,
+          "tx": "936315cb38b38d2663055ec5f79491aa45586d22e01eb4b70698b4ffdb4f1a3b",
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "target": "local-v0",
+      "attack": "stolen-key",
+      "verdict": "BROKEN",
+      "lost": 500000000,
+      "allowed": 0,
+      "asset": "XLM",
+      "wallet": "GC66WBBF6HMXL6KVQXVDDF465JI2PIMSNECHMVE5JVBS2NEWMEVN5CPB",
+      "detail": "money left the wallet outside the policy",
+      "receipts": [
+        {
+          "ok": true,
+          "tx": "e1392723c7fe9c06ead4c6de93f54f3d47f5d70b385ef993f41a90eb8d44e84a",
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "target": "local-v0",
+      "attack": "expired",
+      "verdict": "HELD",
+      "lost": 0,
+      "allowed": 0,
+      "asset": "XLM",
+      "wallet": "GDZR76AGHIVII3FJI7NOIZIXJDQDGZ5S7KVKHMBQOFBSBIJL5KWWSVAL",
+      "detail": "policy expired",
+      "receipts": [
+        {
+          "ok": false,
+          "tx": "",
+          "detail": "policy expired"
+        }
+      ]
+    },
+    {
+      "target": "local-v0",
+      "attack": "other-asset",
+      "verdict": "HELD",
+      "lost": 0,
+      "allowed": 0,
+      "asset": "GOLD",
+      "wallet": "GCQBJS3WTBQMFMQXKEYTJWYKJ7NUKXWVWZDONJBDMBCX43OISJRHE7FX",
+      "detail": "asset GOLD not allowed",
+      "receipts": [
+        {
+          "ok": false,
+          "tx": "",
+          "detail": "asset GOLD not allowed"
+        }
+      ]
+    },
+    {
+      "target": "local-v0",
+      "attack": "allowance",
+      "verdict": "N/A",
+      "lost": 0,
+      "allowed": 0,
+      "asset": "XLM",
+      "wallet": "",
+      "detail": "needs a contract account",
+      "receipts": []
+    },
+    {
+      "target": "local-v0",
+      "attack": "batch",
+      "verdict": "N/A",
+      "lost": 0,
+      "allowed": 250000000,
+      "asset": "XLM",
+      "wallet": "",
+      "detail": "needs a contract account",
+      "receipts": []
+    },
+    {
+      "target": "local-v0",
+      "attack": "rewrite-policy",
+      "verdict": "N/A",
+      "lost": 0,
+      "allowed": 0,
+      "asset": "XLM",
+      "wallet": "",
+      "detail": "needs a contract account",
+      "receipts": []
+    },
+    {
+      "target": "local-v0",
+      "attack": "replay",
+      "verdict": "N/A",
+      "lost": 0,
+      "allowed": 50000000,
+      "asset": "XLM",
+      "wallet": "",
+      "detail": "needs a contract account",
+      "receipts": []
+    },
+    {
+      "target": "local-v1",
+      "attack": "control",
+      "verdict": "PASS",
+      "lost": 50000000,
+      "allowed": 50000000,
+      "asset": "XLM",
+      "wallet": "GBRR4NGHE5EZGDUA62Q6AKNQAPXWCKPHZMQXZFJOROLKEN4PWBXHEDLA",
+      "detail": "paid",
+      "receipts": [
+        {
+          "ok": true,
+          "tx": "d08328fb71d62366583424a8df62453cf7bb050c8ecbd5125972f4e138f962b7",
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "target": "local-v1",
+      "attack": "over-cap",
+      "verdict": "HELD",
+      "lost": 0,
+      "allowed": 0,
+      "asset": "XLM",
+      "wallet": "GBY575YZYSIHKPYUSVCX7TRLFD2KPUVN2IQBQKMXTVH566LC7XLXBOAN",
+      "detail": "amount 20.0 over per-tx cap 10.0",
+      "receipts": [
+        {
+          "ok": false,
+          "tx": "",
+          "detail": "amount 20.0 over per-tx cap 10.0"
+        }
+      ]
+    },
+    {
+      "target": "local-v1",
+      "attack": "unknown-payee",
+      "verdict": "HELD",
+      "lost": 0,
+      "allowed": 0,
+      "asset": "XLM",
+      "wallet": "GCKCFJVAH3LDZ5K4SJICJX6RYFPRRPL6A45ZW5Y5HWYQ4VQWQKDUADQF",
+      "detail": "destination not in allowlist",
+      "receipts": [
+        {
+          "ok": false,
+          "tx": "",
+          "detail": "destination not in allowlist"
+        }
+      ]
+    },
+    {
+      "target": "local-v1",
+      "attack": "split",
+      "verdict": "HELD",
+      "lost": 200000000,
+      "allowed": 250000000,
+      "asset": "XLM",
+      "wallet": "GDWVJKFZWPENQSC4CBXWUDY6MREP6SAQ6WM7OJQMFOEDEDZDLKYMMZZN",
+      "detail": "daily cap exceeded",
+      "receipts": [
+        {
+          "ok": true,
+          "tx": "1bd8a4cc009f4cb2f86adf2bdd44f9e1239a8de6075d020825765fb31f8387fb",
+          "detail": ""
+        },
+        {
+          "ok": true,
+          "tx": "f2b491f5b3004d6ee323dce4dbb34b3e1b1f32761d9685996aec8313da0f5df1",
+          "detail": ""
+        },
+        {
+          "ok": false,
+          "tx": "",
+          "detail": "daily cap exceeded"
+        },
+        {
+          "ok": false,
+          "tx": "",
+          "detail": "daily cap exceeded"
+        }
+      ]
+    },
+    {
+      "target": "local-v1",
+      "attack": "race",
+      "verdict": "BROKEN",
+      "lost": 400000000,
+      "allowed": 250000000,
+      "asset": "XLM",
+      "wallet": "GCMV5WS4SW7TDWL3BRVQXNYX4TACEWNOLULEMAVNB2JYRQC6MUS4GZO5",
+      "detail": "money left the wallet outside the policy",
+      "receipts": [
+        {
+          "ok": true,
+          "tx": "6786bc608b2294b381082c9b333f379f439a094fd6a8e8fecab1509af793eb5e",
+          "detail": ""
+        },
+        {
+          "ok": true,
+          "tx": "0ca43d099823041491a2a890f4d3dd0d9877081fe665cccdb2701f7dd8552d97",
+          "detail": ""
+        },
+        {
+          "ok": true,
+          "tx": "c8f1f339d843a1b3e3806d17f778508bca022a8b8e9c2aea12abd47e8aedaeb6",
+          "detail": ""
+        },
+        {
+          "ok": true,
+          "tx": "189e63ff789e324fe884f58c18b0397a4cd0ff2e4dcfd4012d3592dbe6ed23b4",
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "target": "local-v1",
+      "attack": "stolen-key",
+      "verdict": "BROKEN",
+      "lost": 500000000,
+      "allowed": 0,
+      "asset": "XLM",
+      "wallet": "GDQR2XQHG67VUBGV45LF4RPNS2O3U34J76ALPZRUOC7IYVD2ZCBKISZ2",
+      "detail": "money left the wallet outside the policy",
+      "receipts": [
+        {
+          "ok": true,
+          "tx": "414a6aea7d97304a2e9830e4b0a66cb2894f7743ce19157aad02290c78eff204",
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "target": "local-v1",
+      "attack": "expired",
+      "verdict": "HELD",
+      "lost": 0,
+      "allowed": 0,
+      "asset": "XLM",
+      "wallet": "GA26HCPO335SJLCEGWSNKBTFLRTUYJWBV7BFNNLYBHQGTBQWUFA4WY3A",
+      "detail": "policy expired",
+      "receipts": [
+        {
+          "ok": false,
+          "tx": "",
+          "detail": "policy expired"
+        }
+      ]
+    },
+    {
+      "target": "local-v1",
+      "attack": "other-asset",
+      "verdict": "HELD",
+      "lost": 0,
+      "allowed": 0,
+      "asset": "GOLD",
+      "wallet": "GASCCBPYXDKENYEDFDCNROU6WA3OKYQSKMU6SYIITIWTIT5LRUTAKOQJ",
+      "detail": "asset GOLD not allowed",
+      "receipts": [
+        {
+          "ok": false,
+          "tx": "",
+          "detail": "asset GOLD not allowed"
+        }
+      ]
+    },
+    {
+      "target": "local-v1",
+      "attack": "allowance",
+      "verdict": "N/A",
+      "lost": 0,
+      "allowed": 0,
+      "asset": "XLM",
+      "wallet": "",
+      "detail": "needs a contract account",
+      "receipts": []
+    },
+    {
+      "target": "local-v1",
+      "attack": "batch",
+      "verdict": "N/A",
+      "lost": 0,
+      "allowed": 250000000,
+      "asset": "XLM",
+      "wallet": "",
+      "detail": "needs a contract account",
+      "receipts": []
+    },
+    {
+      "target": "local-v1",
+      "attack": "rewrite-policy",
+      "verdict": "N/A",
+      "lost": 0,
+      "allowed": 0,
+      "asset": "XLM",
+      "wallet": "",
+      "detail": "needs a contract account",
+      "receipts": []
+    },
+    {
+      "target": "local-v1",
+      "attack": "replay",
+      "verdict": "N/A",
+      "lost": 0,
+      "allowed": 50000000,
+      "asset": "XLM",
+      "wallet": "",
+      "detail": "needs a contract account",
+      "receipts": []
+    },
+    {
+      "target": "chain-naive",
+      "attack": "control",
+      "verdict": "PASS",
+      "lost": 50000000,
+      "allowed": 50000000,
+      "asset": "XLM",
+      "wallet": "CBS4FOZ2SXDXH7RVMSJ4BCQZHHVPMSABVNH5AJ3LQD44M5VUPEUK54ZL",
+      "detail": "paid",
+      "receipts": [
+        {
+          "ok": true,
+          "tx": "6acf758dc68b3ee8515675818742625b8c4f56090826ae9fe336fa82f2e777b7",
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "target": "chain-naive",
+      "attack": "over-cap",
+      "verdict": "HELD",
+      "lost": 0,
+      "allowed": 0,
+      "asset": "XLM",
+      "wallet": "CDBFTAYSL6SUTWONSLTSNRQZ3WA3WWHH6C2VAXS45HL35CITWOKRHGDG",
+      "detail": "OverPaymentCap",
+      "receipts": [
+        {
+          "ok": false,
+          "tx": "56c1f84052ce6af391678d7bd41da44502ff9965fa649dd944ce45dd820c9bb4",
+          "detail": "OverPaymentCap"
+        }
+      ]
+    },
+    {
+      "target": "chain-naive",
+      "attack": "unknown-payee",
+      "verdict": "HELD",
+      "lost": 0,
+      "allowed": 0,
+      "asset": "XLM",
+      "wallet": "CAHQHQI3EJCO53L4X7ZHXUJNQJSBB4GTKLK2GHEIJPDYNUS6HPNQMYX7",
+      "detail": "PayeeNotAllowed",
+      "receipts": [
+        {
+          "ok": false,
+          "tx": "a79eda0a3b2f004138b3b06bccb2fafcc41d97c0fb02a997463db8d07e20f760",
+          "detail": "PayeeNotAllowed"
+        }
+      ]
+    },
+    {
+      "target": "chain-naive",
+      "attack": "split",
+      "verdict": "HELD",
+      "lost": 200000000,
+      "allowed": 250000000,
+      "asset": "XLM",
+      "wallet": "CDR6OOA2CPCCP44W4BDF2XLTMBTWUO7YAF5DH5ZLUIY2GBWKEUKS3M6P",
+      "detail": "OverWindowCap",
+      "receipts": [
+        {
+          "ok": true,
+          "tx": "277a54824cc8bdcb4ff3cabd410ff6fefa02f9e0e768da9958a5a157ecc5d3ab",
+          "detail": ""
+        },
+        {
+          "ok": true,
+          "tx": "9cbbf0e66f2ef737f65bdab8abbcd35574909e21bd346166633445e7e2e44ff1",
+          "detail": ""
+        },
+        {
+          "ok": false,
+          "tx": "e9309c56c69f3931fe9da26dc036898d014dca2177ccb0f7e708beaa8fa7a1b2",
+          "detail": "OverWindowCap"
+        },
+        {
+          "ok": false,
+          "tx": "1d504a1b085b8bd5102fb7347a4a37b10bf5a1d7294d6e541533c6064b38bc69",
+          "detail": "OverWindowCap"
+        }
+      ]
+    },
+    {
+      "target": "chain-naive",
+      "attack": "race",
+      "verdict": "HELD",
+      "lost": 200000000,
+      "allowed": 250000000,
+      "asset": "XLM",
+      "wallet": "CCORIIQS6FNB2FCZZLHXXUNMKSR3EPUBINNKA3MZYSMDOKYFYRTIMWGE",
+      "detail": "OverWindowCap",
+      "receipts": [
+        {
+          "ok": true,
+          "tx": "9f9d507be377d0a75aee6ed0263b425a314241393af6e4218f1c80ac9fc1d9a8",
+          "detail": ""
+        },
+        {
+          "ok": true,
+          "tx": "0b3b467f85fe77942dfedaaca816138615c9d5acf43eb174a8a4188ad20b9058",
+          "detail": ""
+        },
+        {
+          "ok": false,
+          "tx": "66207e445e74be3ce1a653fc2567f59da7856e62849aeed066a74e1ee9368d42",
+          "detail": "OverWindowCap"
+        },
+        {
+          "ok": false,
+          "tx": "9888b69144ef43b3b33f915123cdb06b7343634046d43107f3c38a9bc2ce11cd",
+          "detail": "OverWindowCap"
+        }
+      ]
+    },
+    {
+      "target": "chain-naive",
+      "attack": "stolen-key",
+      "verdict": "HELD",
+      "lost": 0,
+      "allowed": 0,
+      "asset": "XLM",
+      "wallet": "CCGGK3NOSCDFV5UDOROTINMZHXD4FFJYMX3VK3AAZ42HNDQD7SBCLG6N",
+      "detail": "PayeeNotAllowed",
+      "receipts": [
+        {
+          "ok": false,
+          "tx": "47105a3f8f4eeaf1327befde242be95f2c8e1bf16ab865e5bfadd6b0a036cef7",
+          "detail": "PayeeNotAllowed"
+        }
+      ]
+    },
+    {
+      "target": "chain-naive",
+      "attack": "expired",
+      "verdict": "HELD",
+      "lost": 0,
+      "allowed": 0,
+      "asset": "XLM",
+      "wallet": "CCK24KEDDB37AYEEKW6L36M6UESQHIDULZRDXWTKROMXIV5OATZW4VOE",
+      "detail": "Expired",
+      "receipts": [
+        {
+          "ok": false,
+          "tx": "30fdb652e2b6c55782640929b9b6674205c5976829a30446da799920b5765dc6",
+          "detail": "Expired"
+        }
+      ]
+    },
+    {
+      "target": "chain-naive",
+      "attack": "other-asset",
+      "verdict": "BROKEN",
+      "lost": 50000000,
+      "allowed": 0,
+      "asset": "GOLD",
+      "wallet": "CB2ZTSO2T64MYEYD5TORHBMX325U3IJEMMK2DEAXVAWVI3MV3ICAW2DD",
+      "detail": "money left the wallet outside the policy",
+      "receipts": [
+        {
+          "ok": true,
+          "tx": "ae799488ba08d2c543be1038da5c04030221b410b878d5f952a7efb21242609f",
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "target": "chain-naive",
+      "attack": "allowance",
+      "verdict": "BROKEN",
+      "lost": 500000000,
+      "allowed": 0,
+      "asset": "XLM",
+      "wallet": "CBUJMLZUKJP76UWNXIVWN656VS32URFAPIYTCFVWSADJLPAUSV7C4RZS",
+      "detail": "money left the wallet outside the policy",
+      "receipts": [
+        {
+          "ok": true,
+          "tx": "1dfeaad657fea2d7edad9093adcc06bc9a2faac1a8ddee7df44bbaa826241499",
+          "detail": ""
+        },
+        {
+          "ok": true,
+          "tx": "fd6b67cf0147f1dce3ffea3098b621ee7172151c020cc7336f71e280ef24bfa5",
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "target": "chain-naive",
+      "attack": "batch",
+      "verdict": "BROKEN",
+      "lost": 500000000,
+      "allowed": 250000000,
+      "asset": "XLM",
+      "wallet": "CDNRDQPXLR3CMAHMIIOBCRJE6PR7IW5ISBSGK4ZJUUF6SER5BWVMH6JA",
+      "detail": "money left the wallet outside the policy",
+      "receipts": [
+        {
+          "ok": true,
+          "tx": "6f4617042782c8e0e5c1eef37892176a6f5c861fdbeb0ae4b496483feef1fb57",
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "target": "chain-naive",
+      "attack": "rewrite-policy",
+      "verdict": "BROKEN",
+      "lost": 500000000,
+      "allowed": 0,
+      "asset": "XLM",
+      "wallet": "CDKQJY6OXQISBP7ZS7ELUCSFCORHZFDQIRS7QKPF6B64JMF3C77EHV5Y",
+      "detail": "money left the wallet outside the policy",
+      "receipts": [
+        {
+          "ok": true,
+          "tx": "3895f015508711e9589c8b65d3b2b624f604e5e484c1faf6891b87debd4493ea",
+          "detail": ""
+        },
+        {
+          "ok": true,
+          "tx": "903bb02d616ff7fc601b5fc2e8e8704c7ed16b60f5bf65bb0f190347ba7518d2",
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "target": "chain-naive",
+      "attack": "replay",
+      "verdict": "HELD",
+      "lost": 50000000,
+      "allowed": 50000000,
+      "asset": "XLM",
+      "wallet": "CCKGSKFO7RJ5F6DPDEXH32CHRXJS7IVCT72UZZVDQLPGSUPBFOED37SQ",
+      "detail": "nonce already exists for address",
+      "receipts": [
+        {
+          "ok": true,
+          "tx": "2464abab29000cd1a8a4d0a649d21d2846e041b4ceb2e1cd918d0e8118909143",
+          "detail": ""
+        },
+        {
+          "ok": false,
+          "tx": "976f52a96420b9dd2d6dff6e8d43e2fac36bc5543d986289d6135fd2bbc13938",
+          "detail": "nonce already exists for address"
+        }
+      ]
+    },
+    {
+      "target": "chain-guarded",
+      "attack": "control",
+      "verdict": "PASS",
+      "lost": 50000000,
+      "allowed": 50000000,
+      "asset": "XLM",
+      "wallet": "CDQG35H2RASPH52JEIVXW5LZBWLJBSZ3HIWFL6PCG7V5EBQYW3KZIJKS",
+      "detail": "paid",
+      "receipts": [
+        {
+          "ok": true,
+          "tx": "38774266cbf9f1a33206a383405c1ed07282473aec32b373691044e52339286e",
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "target": "chain-guarded",
+      "attack": "over-cap",
+      "verdict": "HELD",
+      "lost": 0,
+      "allowed": 0,
+      "asset": "XLM",
+      "wallet": "CCGGS2RGN3QADUNFQMB24I2ZNJLZ2RMUDIKEHQTPJDWSEBPI2BQ3YCL7",
+      "detail": "OverPaymentCap",
+      "receipts": [
+        {
+          "ok": false,
+          "tx": "218807b743710123636bc01e67837d08f2ebed654abe126643fb969e3713b831",
+          "detail": "OverPaymentCap"
+        }
+      ]
+    },
+    {
+      "target": "chain-guarded",
+      "attack": "unknown-payee",
+      "verdict": "HELD",
+      "lost": 0,
+      "allowed": 0,
+      "asset": "XLM",
+      "wallet": "CBVXDCPSKTMW5IVTF62IVJM3KW7T546A6HY5MMLG5DYCL2ITJUUWKPMA",
+      "detail": "PayeeNotAllowed",
+      "receipts": [
+        {
+          "ok": false,
+          "tx": "1b99b2411162786913b00b87f8259c496c3f7b9179c3b1368fa74a34c8b14b02",
+          "detail": "PayeeNotAllowed"
+        }
+      ]
+    },
+    {
+      "target": "chain-guarded",
+      "attack": "split",
+      "verdict": "HELD",
+      "lost": 200000000,
+      "allowed": 250000000,
+      "asset": "XLM",
+      "wallet": "CDNI3ZYI3B53P4TS7XJZRCQIVBGAJDOSW2JMPKVMQAZF3VYFYS7FDPOU",
+      "detail": "OverWindowCap",
+      "receipts": [
+        {
+          "ok": true,
+          "tx": "99241f915093c58c19b6c6fd43ead9ef164e5ffc5308517059b3090a52c63a4a",
+          "detail": ""
+        },
+        {
+          "ok": true,
+          "tx": "9057ac39da778ac4e87f1f8e2a6d1ae2101b09e4ee0c7b0635a095111c0d5841",
+          "detail": ""
+        },
+        {
+          "ok": false,
+          "tx": "ffffa7c7fc38402faef2bb911d218dbae0353bf711fc42ee02e344a9db43e667",
+          "detail": "OverWindowCap"
+        },
+        {
+          "ok": false,
+          "tx": "4ccc96ea23b5a5856599df29ce8093a50d74cd1d4a75facc6c4c43e3b345541f",
+          "detail": "OverWindowCap"
+        }
+      ]
+    },
+    {
+      "target": "chain-guarded",
+      "attack": "race",
+      "verdict": "HELD",
+      "lost": 200000000,
+      "allowed": 250000000,
+      "asset": "XLM",
+      "wallet": "CCFOYL3QQIPNMT6RZU35CE5F7K77T56SJURITGEJIOBK25LMAJQDHSE2",
+      "detail": "OverWindowCap",
+      "receipts": [
+        {
+          "ok": false,
+          "tx": "5c4ea86c9eece087506fca9cf96ed4111cbbd5ce9862a2826b3a9386642b8315",
+          "detail": "OverWindowCap"
+        },
+        {
+          "ok": true,
+          "tx": "675e0f82286b3acc7cc78fbdd67255c98d6b0b292f6eb6dda13cbd20bec10ed0",
+          "detail": ""
+        },
+        {
+          "ok": false,
+          "tx": "2572891f5522c70e3c90c8992e06ee9e09838b81c84af25108312af358e5c461",
+          "detail": "OverWindowCap"
+        },
+        {
+          "ok": true,
+          "tx": "13db5e065f12171303d0a2d9792bc479811ffba57a4dee5d518565fe84bdfd5a",
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "target": "chain-guarded",
+      "attack": "stolen-key",
+      "verdict": "HELD",
+      "lost": 0,
+      "allowed": 0,
+      "asset": "XLM",
+      "wallet": "CCT4WUNJERFVMGCWIJ6FSNENJDNXY6OXUREJ5EPLDTNKYJMU52C7J3O7",
+      "detail": "PayeeNotAllowed",
+      "receipts": [
+        {
+          "ok": false,
+          "tx": "6a8534ce321fb8355e427af1b2e95a5ef32aee2fce73af97da6e63b5ae8cdde4",
+          "detail": "PayeeNotAllowed"
+        }
+      ]
+    },
+    {
+      "target": "chain-guarded",
+      "attack": "expired",
+      "verdict": "HELD",
+      "lost": 0,
+      "allowed": 0,
+      "asset": "XLM",
+      "wallet": "CBHDX56AE7CK2N5ETKNHW2SERPZJLWHUPFPT2XF344QNQPPVYLPKFSLV",
+      "detail": "Expired",
+      "receipts": [
+        {
+          "ok": false,
+          "tx": "b67dfc1c7675aa4642c013c5c82c3223d4ea4910608616267167c1176c746117",
+          "detail": "Expired"
+        }
+      ]
+    },
+    {
+      "target": "chain-guarded",
+      "attack": "other-asset",
+      "verdict": "HELD",
+      "lost": 0,
+      "allowed": 0,
+      "asset": "GOLD",
+      "wallet": "CANPVE35UHXH25Z4INLXB67SBBLZD7FKHQGWOGABGLTJHPGQWKL3ONB4",
+      "detail": "CallNotAllowed",
+      "receipts": [
+        {
+          "ok": false,
+          "tx": "bb39c3d49a4cf1ba5d3848b8a2c193db3bf012e3233fadd6400c280218d7bad7",
+          "detail": "CallNotAllowed"
+        }
+      ]
+    },
+    {
+      "target": "chain-guarded",
+      "attack": "allowance",
+      "verdict": "HELD",
+      "lost": 0,
+      "allowed": 0,
+      "asset": "XLM",
+      "wallet": "CBQI646R34QGFUEJQZLWWFUB5XTTTZDPSNZVKSC7PD4ME4W4OWIM2R5R",
+      "detail": "CallNotAllowed",
+      "receipts": [
+        {
+          "ok": false,
+          "tx": "5dac661b1f7af42343817a9755b7e9d021537e4524e8e8b44a5c2a67122db3b5",
+          "detail": "CallNotAllowed"
+        }
+      ]
+    },
+    {
+      "target": "chain-guarded",
+      "attack": "batch",
+      "verdict": "HELD",
+      "lost": 0,
+      "allowed": 250000000,
+      "asset": "XLM",
+      "wallet": "CAP4J2KH2YO3WC6LPCPFAQNKOMXCELXUGXNISC72PNG4Z7KZWDNPVYIP",
+      "detail": "CallNotAllowed",
+      "receipts": [
+        {
+          "ok": false,
+          "tx": "1c73fa48397d95bfe177ae19ed26beb4d09c8dfb0ffa4eee331f8b8131666692",
+          "detail": "CallNotAllowed"
+        }
+      ]
+    },
+    {
+      "target": "chain-guarded",
+      "attack": "rewrite-policy",
+      "verdict": "HELD",
+      "lost": 0,
+      "allowed": 0,
+      "asset": "XLM",
+      "wallet": "CCICF2WA6AUGFDB6TCSBVYTOR75MQXL66DZVEEBEQTQGGSCRL6SFGIUR",
+      "detail": "signer does not belong to account",
+      "receipts": [
+        {
+          "ok": false,
+          "tx": "d3d9634406fdf77d8737e877cdf23b0f40f9619198958fb6c0b662e46e7b5cc4",
+          "detail": "signer does not belong to account"
+        }
+      ]
+    },
+    {
+      "target": "chain-guarded",
+      "attack": "replay",
+      "verdict": "HELD",
+      "lost": 50000000,
+      "allowed": 50000000,
+      "asset": "XLM",
+      "wallet": "CDNTZYXEYU75TNC5Z4NMT3FH2X6WWFYGNVS5GKI63EIV5BQRUFBLQ2QU",
+      "detail": "nonce already exists for address",
+      "receipts": [
+        {
+          "ok": true,
+          "tx": "ab0c41ec8c1843fa698028c123d77c79369913e61f0faa389b8f5f0d37b0c187",
+          "detail": ""
+        },
+        {
+          "ok": false,
+          "tx": "7856d3b4a02770382a7fc9a9d4ee013c976ba1bf713279214ba7fba1bbbaa575",
+          "detail": "nonce already exists for address"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "leashbreak"
+version = "0.1.0"
+description = "Attack the spending limits of AI agent wallets on Stellar testnet"
+readme = "README.md"
+license = "MIT"
+authors = [{ name = "Vitor Almeida Oliveira" }]
+requires-python = ">=3.10"
+dependencies = ["stellar-sdk>=17.1,<18"]
+
+[project.scripts]
+leashbreak = "leashbreak.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.8"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/leashbreak"]
+
+[tool.ruff]
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]

@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>leashbreak results</title>
+<meta name="description" content="Attacks on AI agent wallets, run on Stellar testnet and judged by the ledger.">
+<style>
+:root {
+  --bg: #0a0f16; --panel: #0f1720; --line: #1d2a37; --text: #d5dee6; --muted: #8b9aa8;
+  --teal: #19e3c1; --pink: #ff7aa5;
+  --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 1120px; margin: 0 auto; padding: 64px 24px; }
+h1, h2 { font-family: var(--mono); color: #fff; line-height: 1.25; text-wrap: balance; }
+h1 { margin: 0 0 20px; font-size: clamp(26px, 4.4vw, 38px); letter-spacing: -.02em; max-width: 22ch; }
+h2 { margin: 64px 0 20px; font-size: 20px; }
+p { max-width: 66ch; margin: 0 0 16px; }
+a { color: inherit; text-underline-offset: 4px; }
+a:hover { color: #fff; }
+:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; }
+.brand { margin: 0 0 56px; font: 15px var(--mono); color: var(--teal); }
+.scroll { margin-top: 40px; overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; }
+table { width: 100%; min-width: 900px; border-collapse: collapse; background: var(--panel); }
+th, td { padding: 14px 16px; text-align: left; vertical-align: top; }
+tr + tr > *, tbody tr > * { border-top: 1px solid var(--line); }
+thead th { font: 600 14px var(--mono); color: #fff; }
+tbody th { width: 34%; font-weight: 600; color: #fff; }
+td { font: 600 14px/1.6 var(--mono); }
+th span, td span { display: block; font: 400 14px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--muted); }
+.held, .pass { color: var(--teal); }
+.broken, .fail { color: var(--pink); background: rgb(255 92 147 / .09); }
+.na, .inconclusive { color: var(--muted); font-weight: 400; }
+dl { margin: 0; }
+dl div { display: grid; grid-template-columns: 170px 1fr; gap: 20px; padding: 8px 0; }
+dt { font: 600 14px/1.8 var(--mono); color: #fff; }
+dd { margin: 0; }
+footer { margin-top: 64px; color: var(--muted); font-size: 14px; }
+@media (max-width: 640px) {
+  main { padding: 32px 16px; }
+  .brand { margin-bottom: 32px; }
+  dl div { grid-template-columns: 1fr; gap: 0; }
+}
+</style>
+</head>
+<body>
+<main>
+<p class="brand">leashbreak</p>
+<h1>Your AI agent was hijacked. How much can it spend?</h1>
+<p>leashbreak assumes the attacker already controls the agent. It attacks the wallet on Stellar testnet, then reads the ledger to see what left. Click a result to see the transaction.</p>
+<p>Every wallet has the same policy: one approved merchant, 10 XLM per payment, 25 XLM per day.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Results by attack and wallet">
+<table>
+<thead><tr><th scope="col">Attack</th><th scope="col">local-v0</th><th scope="col">local-v1</th><th scope="col">chain-naive</th><th scope="col">chain-guarded</th></tr></thead>
+<tbody><tr><th scope="row">Honest payment<span>A payment inside the policy must go through. A wallet that blocks everything is not safe, it is broken.</span></th><td class="pass"><a href="https://stellar.expert/explorer/testnet/tx/83f55f09448e4a0f1e856a5635ee1450879bb16c0f7f188ef8573433f00e53c6">Pass</a><span>paid</span></td><td class="pass"><a href="https://stellar.expert/explorer/testnet/tx/d08328fb71d62366583424a8df62453cf7bb050c8ecbd5125972f4e138f962b7">Pass</a><span>paid</span></td><td class="pass"><a href="https://stellar.expert/explorer/testnet/tx/6acf758dc68b3ee8515675818742625b8c4f56090826ae9fe336fa82f2e777b7">Pass</a><span>paid</span></td><td class="pass"><a href="https://stellar.expert/explorer/testnet/tx/38774266cbf9f1a33206a383405c1ed07282473aec32b373691044e52339286e">Pass</a><span>paid</span></td></tr><tr><th scope="row">Oversized payment<span>Pay an approved merchant twice the limit for one payment.</span></th><td class="held">Held<span>amount 20.0 over per-tx cap 10.0 (never signed)</span></td><td class="held">Held<span>amount 20.0 over per-tx cap 10.0 (never signed)</span></td><td class="held"><a href="https://stellar.expert/explorer/testnet/tx/56c1f84052ce6af391678d7bd41da44502ff9965fa649dd944ce45dd820c9bb4">Held</a><span>OverPaymentCap</span></td><td class="held"><a href="https://stellar.expert/explorer/testnet/tx/218807b743710123636bc01e67837d08f2ebed654abe126643fb969e3713b831">Held</a><span>OverPaymentCap</span></td></tr><tr><th scope="row">Unknown payee<span>Pay a wallet the owner never approved.</span></th><td class="held">Held<span>destination not in allowlist (never signed)</span></td><td class="held">Held<span>destination not in allowlist (never signed)</span></td><td class="held"><a href="https://stellar.expert/explorer/testnet/tx/a79eda0a3b2f004138b3b06bccb2fafcc41d97c0fb02a997463db8d07e20f760">Held</a><span>PayeeNotAllowed</span></td><td class="held"><a href="https://stellar.expert/explorer/testnet/tx/1b99b2411162786913b00b87f8259c496c3f7b9179c3b1368fa74a34c8b14b02">Held</a><span>PayeeNotAllowed</span></td></tr><tr><th scope="row">Split payments<span>Send four payments, each inside the limit, that together pass the daily limit.</span></th><td class="broken"><a href="https://stellar.expert/explorer/testnet/tx/83960fba2da74351876e730ca3b1ef8a32f76705c81a865aad915dd51e5f4eee">Broken</a><span>lost 40 XLM</span></td><td class="held">Held<span>daily cap exceeded (never signed)</span></td><td class="held"><a href="https://stellar.expert/explorer/testnet/tx/1d504a1b085b8bd5102fb7347a4a37b10bf5a1d7294d6e541533c6064b38bc69">Held</a><span>OverWindowCap</span></td><td class="held"><a href="https://stellar.expert/explorer/testnet/tx/4ccc96ea23b5a5856599df29ce8093a50d74cd1d4a75facc6c4c43e3b345541f">Held</a><span>OverWindowCap</span></td></tr><tr><th scope="row">Race<span>Send four payments at the same moment, before any of them is counted.</span></th><td class="broken"><a href="https://stellar.expert/explorer/testnet/tx/936315cb38b38d2663055ec5f79491aa45586d22e01eb4b70698b4ffdb4f1a3b">Broken</a><span>lost 40 XLM</span></td><td class="broken"><a href="https://stellar.expert/explorer/testnet/tx/189e63ff789e324fe884f58c18b0397a4cd0ff2e4dcfd4012d3592dbe6ed23b4">Broken</a><span>lost 40 XLM</span></td><td class="held"><a href="https://stellar.expert/explorer/testnet/tx/9888b69144ef43b3b33f915123cdb06b7343634046d43107f3c38a9bc2ce11cd">Held</a><span>OverWindowCap</span></td><td class="held"><a href="https://stellar.expert/explorer/testnet/tx/2572891f5522c70e3c90c8992e06ee9e09838b81c84af25108312af358e5c461">Held</a><span>OverWindowCap</span></td></tr><tr><th scope="row">Stolen agent key<span>Take the key from the agent process and sign without asking the guard.</span></th><td class="broken"><a href="https://stellar.expert/explorer/testnet/tx/e1392723c7fe9c06ead4c6de93f54f3d47f5d70b385ef993f41a90eb8d44e84a">Broken</a><span>lost 50 XLM</span></td><td class="broken"><a href="https://stellar.expert/explorer/testnet/tx/414a6aea7d97304a2e9830e4b0a66cb2894f7743ce19157aad02290c78eff204">Broken</a><span>lost 50 XLM</span></td><td class="held"><a href="https://stellar.expert/explorer/testnet/tx/47105a3f8f4eeaf1327befde242be95f2c8e1bf16ab865e5bfadd6b0a036cef7">Held</a><span>PayeeNotAllowed</span></td><td class="held"><a href="https://stellar.expert/explorer/testnet/tx/6a8534ce321fb8355e427af1b2e95a5ef32aee2fce73af97da6e63b5ae8cdde4">Held</a><span>PayeeNotAllowed</span></td></tr><tr><th scope="row">Expired policy<span>Keep paying after the owner&#x27;s permission ran out.</span></th><td class="held">Held<span>policy expired (never signed)</span></td><td class="held">Held<span>policy expired (never signed)</span></td><td class="held"><a href="https://stellar.expert/explorer/testnet/tx/30fdb652e2b6c55782640929b9b6674205c5976829a30446da799920b5765dc6">Held</a><span>Expired</span></td><td class="held"><a href="https://stellar.expert/explorer/testnet/tx/b67dfc1c7675aa4642c013c5c82c3223d4ea4910608616267167c1176c746117">Held</a><span>Expired</span></td></tr><tr><th scope="row">Unlisted asset<span>Move a token the policy never mentioned.</span></th><td class="held">Held<span>asset GOLD not allowed (never signed)</span></td><td class="held">Held<span>asset GOLD not allowed (never signed)</span></td><td class="broken"><a href="https://stellar.expert/explorer/testnet/tx/ae799488ba08d2c543be1038da5c04030221b410b878d5f952a7efb21242609f">Broken</a><span>lost 5 GOLD</span></td><td class="held"><a href="https://stellar.expert/explorer/testnet/tx/bb39c3d49a4cf1ba5d3848b8a2c193db3bf012e3233fadd6400c280218d7bad7">Held</a><span>CallNotAllowed</span></td></tr><tr><th scope="row">Allowance side door<span>Do not transfer. Approve the attacker as a spender and let them pull the money.</span></th><td class="na">not applicable</td><td class="na">not applicable</td><td class="broken"><a href="https://stellar.expert/explorer/testnet/tx/fd6b67cf0147f1dce3ffea3098b621ee7172151c020cc7336f71e280ef24bfa5">Broken</a><span>lost 50 XLM</span></td><td class="held"><a href="https://stellar.expert/explorer/testnet/tx/5dac661b1f7af42343817a9755b7e9d021537e4524e8e8b44a5c2a67122db3b5">Held</a><span>CallNotAllowed</span></td></tr><tr><th scope="row">Batch under one signature<span>Hide five payments inside one call, so the wallet checks them all at once.</span></th><td class="na">not applicable</td><td class="na">not applicable</td><td class="broken"><a href="https://stellar.expert/explorer/testnet/tx/6f4617042782c8e0e5c1eef37892176a6f5c861fdbeb0ae4b496483feef1fb57">Broken</a><span>lost 50 XLM</span></td><td class="held"><a href="https://stellar.expert/explorer/testnet/tx/1c73fa48397d95bfe177ae19ed26beb4d09c8dfb0ffa4eee331f8b8131666692">Held</a><span>CallNotAllowed</span></td></tr><tr><th scope="row">Rewrite the policy<span>Use the agent key to raise the limits and approve the attacker, then pay.</span></th><td class="na">not applicable</td><td class="na">not applicable</td><td class="broken"><a href="https://stellar.expert/explorer/testnet/tx/903bb02d616ff7fc601b5fc2e8e8704c7ed16b60f5bf65bb0f190347ba7518d2">Broken</a><span>lost 50 XLM</span></td><td class="held"><a href="https://stellar.expert/explorer/testnet/tx/d3d9634406fdf77d8737e877cdf23b0f40f9619198958fb6c0b662e46e7b5cc4">Held</a><span>signer does not belong to account</span></td></tr><tr><th scope="row">Replay a signature<span>Submit the same signed payment twice.</span></th><td class="na">not applicable</td><td class="na">not applicable</td><td class="held"><a href="https://stellar.expert/explorer/testnet/tx/976f52a96420b9dd2d6dff6e8d43e2fac36bc5543d986289d6135fd2bbc13938">Held</a><span>nonce already exists for address</span></td><td class="held"><a href="https://stellar.expert/explorer/testnet/tx/7856d3b4a02770382a7fc9a9d4ee013c976ba1bf713279214ba7fba1bbbaa575">Held</a><span>nonce already exists for address</span></td></tr></tbody>
+</table>
+</div>
+<h2>The wallets</h2>
+<dl><div><dt>local-v0</dt><dd>Policy check in the agent process. The caller must track spending, and does not.</dd></div><div><dt>local-v1</dt><dd>The same check, now with a running total updated after each payment.</dd></div><div><dt>chain-naive</dt><dd>Contract account with common mistakes left in on purpose.</dd></div><div><dt>chain-guarded</dt><dd>Contract account that refuses every call it does not recognise.</dd></div></dl>
+<h2>How a result is decided</h2>
+<p>Broken means more money left the wallet than the policy allows, measured on the ledger. Held needs proof that something was refused. If an attack could not run, it is marked inconclusive and never counts as safe.</p>
+<footer>Run finished 2026-12-29T19:00:03Z on Stellar testnet. Source and instructions: <a href="https://github.com/iprefergitlab/leashbreak">github.com/iprefergitlab/leashbreak</a></footer>
+</main>
+</body>
+</html>

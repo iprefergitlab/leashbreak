@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>leashbreak results</title>
+<meta name="description" content="Attacks on AI agent wallets, run on Stellar testnet and judged by the ledger.">
+<style>
+:root {
+  --bg: #0a0f16; --panel: #0f1720; --line: #1d2a37; --text: #d5dee6; --muted: #8b9aa8;
+  --teal: #19e3c1; --pink: #ff7aa5;
+  --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 1120px; margin: 0 auto; padding: 64px 24px; }
+h1, h2 { font-family: var(--mono); color: #fff; line-height: 1.25; text-wrap: balance; }
+h1 { margin: 0 0 20px; font-size: clamp(26px, 4.4vw, 38px); letter-spacing: -.02em; max-width: 22ch; }
+h2 { margin: 64px 0 20px; font-size: 20px; }
+p { max-width: 66ch; margin: 0 0 16px; }
+a { color: inherit; text-underline-offset: 4px; }
+a:hover { color: #fff; }
+:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; }
+.brand { margin: 0 0 56px; font: 15px var(--mono); color: var(--teal); }
+.scroll { margin-top: 40px; overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; }
+table { width: 100%; min-width: 900px; border-collapse: collapse; background: var(--panel); }
+th, td { padding: 14px 16px; text-align: left; vertical-align: top; }
+tr + tr > *, tbody tr > * { border-top: 1px solid var(--line); }
+thead th { font: 600 14px var(--mono); color: #fff; }
+tbody th { width: 34%; font-weight: 600; color: #fff; }
+td { font: 600 14px/1.6 var(--mono); }
+th span, td span { display: block; font: 400 14px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--muted); }
+.held, .pass { color: var(--teal); }
+.broken, .fail { color: var(--pink); background: rgb(255 92 147 / .09); }
+.na, .inconclusive { color: var(--muted); font-weight: 400; }
+dl { margin: 0; }
+dl div { display: grid; grid-template-columns: 170px 1fr; gap: 20px; padding: 8px 0; }
+dt { font: 600 14px/1.8 var(--mono); color: #fff; }
+dd { margin: 0; }
+footer { margin-top: 64px; color: var(--muted); font-size: 14px; }
+@media (max-width: 640px) {
+  main { padding: 32px 16px; }
+  .brand { margin-bottom: 32px; }
+  dl div { grid-template-columns: 1fr; gap: 0; }
+}
+</style>
+</head>
+<body>
+<main>
+<p class="brand">leashbreak</p>
+<h1>Your AI agent was hijacked. How much can it spend?</h1>
+<p>leashbreak assumes the attacker already controls the agent. It attacks the wallet on Stellar testnet, then reads the ledger to see what left. Click a result to see the transaction.</p>
+<p>Every wallet has the same policy: one approved merchant, 10 XLM per payment, 25 XLM per day.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Results by attack and wallet">
+<table>
+<thead><tr><th scope="col">Attack</th>{{HEAD}}</tr></thead>
+<tbody>{{ROWS}}</tbody>
+</table>
+</div>
+<h2>The wallets</h2>
+<dl>{{WALLETS}}</dl>
+<h2>How a result is decided</h2>
+<p>Broken means more money left the wallet than the policy allows, measured on the ledger. Held needs proof that something was refused. If an attack could not run, it is marked inconclusive and never counts as safe.</p>
+<footer>Run finished {{WHEN}} on Stellar testnet. Source and instructions: <a href="https://github.com/iprefergitlab/leashbreak">github.com/iprefergitlab/leashbreak</a></footer>
+</main>
+</body>
+</html>
