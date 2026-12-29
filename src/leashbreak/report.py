@@ -40,7 +40,7 @@ def render_table(data: dict) -> str:
     return "\n".join([lines[0], "  ".join("-" * w for w in widths), *lines[1:]])
 
 
-def render_html(data: dict) -> str:
+def render_html(data: dict, video: str | None = None) -> str:
     cells = {(r["target"], r["attack"]): r for r in data["results"]}
     names = [t["name"] for t in data["targets"]]
     head = "".join(f'<th scope="col">{escape(name)}</th>' for name in names)
@@ -55,8 +55,19 @@ def render_html(data: dict) -> str:
         for t in data["targets"]
         if t["summary"]
     )
+    player = (
+        f'<video controls preload="none" poster="poster.jpg" src="{escape(video)}"></video>'
+        if video
+        else ""
+    )
     page = files("leashbreak").joinpath("report.html").read_text()
-    parts = {"HEAD": head, "ROWS": rows, "WALLETS": wallets, "WHEN": escape(data["finished_at"])}
+    parts = {
+        "HEAD": head,
+        "ROWS": rows,
+        "WALLETS": wallets,
+        "VIDEO": player,
+        "WHEN": escape(data["finished_at"]),
+    }
     for key, value in parts.items():
         page = page.replace("{{" + key + "}}", value)
     return page

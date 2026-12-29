@@ -4,7 +4,9 @@
 
 Many projects put a spending limit on an AI agent's wallet. leashbreak checks whether the limit holds. It assumes the attacker already controls the agent, runs 11 attacks against the wallet on Stellar testnet, and reads the ledger to see how much money left.
 
-[See the latest results](https://iprefergitlab.github.io/leashbreak/), with a link to the transaction behind each one.
+[![Watch the 66 second demo](docs/poster.jpg)](https://iprefergitlab.github.io/leashbreak/demo.mp4)
+
+[Watch the 66 second demo](https://iprefergitlab.github.io/leashbreak/demo.mp4) or [see the latest results](https://iprefergitlab.github.io/leashbreak/), with a link to the transaction behind each one.
 
 I started by building a spending guard. Then I attacked it. It lost 50 XLM with a limit of 25, so I built the tool that found the problem, and a wallet that survives it.
 
@@ -52,18 +54,43 @@ The lesson is in the columns. A check next to the agent falls as soon as someone
 
 ## Test your own wallet
 
+This does not work with every wallet. The command below only drives contract accounts with this interface:
+
+- `__constructor(owner: Address, agent: BytesN<32>, policy: Policy)`, with the `Policy` fields of [`contracts/guarded`](contracts/guarded/src/lib.rs)
+- `__check_auth` taking a 64 byte ed25519 signature
+
 ```bash
 uv run leashbreak attack --wasm path/to/wallet.wasm
 ```
 
-The exit code is 0 if the wallet held, 1 if it broke and 2 if some attack could not run, so it works in CI.
+The exit code is 0 if the wallet held, 1 if it broke and 2 if some attack could not run, so it works in CI. If the interface is different, the command says what is missing and stops.
 
-The wallet must be a contract account that:
+**Any other wallet needs an adapter**, which is Python code you write. Subclass `ContractTarget` in [`targets.py`](src/leashbreak/targets.py), override what differs and run it:
 
-- has `__constructor(owner: Address, agent: BytesN<32>, policy: Policy)`, with the `Policy` fields of [`contracts/guarded`](contracts/guarded/src/lib.rs)
-- takes a 64 byte ed25519 signature in `__check_auth`
+```python
+from leashbreak.attacks import ATTACKS
+from leashbreak.chain import Chain
+from leashbreak.report import render_table, to_json
+from leashbreak.runner import run
+from leashbreak.targets import ContractTarget
 
-If yours has another shape, subclass `ContractTarget` in [`targets.py`](src/leashbreak/targets.py) and override `constructor_args`, `policy` or `signature`.
+
+class MyWallet(ContractTarget):
+    def constructor_args(self, actors, limits):
+        """Your constructor arguments, as a list of SCVal."""
+        return super().constructor_args(actors, limits)
+
+    def signature(self, agent):
+        """A function that turns the auth preimage into your signature SCVal."""
+        return super().signature(agent)
+
+
+chain = Chain()
+targets = [MyWallet(chain, open("wallet.wasm", "rb").read(), "my-wallet")]
+print(render_table(to_json(run(chain, targets), targets, ATTACKS)))
+```
+
+The `rewrite-policy` attack also expects a `set_policy(policy)` function.
 
 `uv run leashbreak list` explains each attack. `--only split race` runs some of them. `--json` and `--html` save the results.
 
@@ -106,7 +133,7 @@ stellar contract build --out-dir src/leashbreak/wasm   # rebuild the contracts
 - No language model runs here. The attacks start from an agent that is already hijacked, so the tool says nothing about how easy it is to hijack yours.
 - A hijacked agent can still waste money on approved merchants, up to the daily limit. No spending limit prevents that.
 - A HELD means these attacks failed. It is not proof that no attack works.
-- Wallets built on other account frameworks need an adapter. None is included yet.
+- It is not universal. Wallets with another interface need an adapter, and none is included yet.
 - The guarded wallet remembers up to 64 payments per window, then refuses until one expires.
 
 ## License

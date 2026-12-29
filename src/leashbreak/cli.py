@@ -13,7 +13,7 @@ from leashbreak.attacks import ATTACKS, CONTROL
 from leashbreak.chain import UNIT, Chain, ChainError
 from leashbreak.report import render_html, render_table, to_json
 from leashbreak.runner import Result, failed, incomplete, run
-from leashbreak.targets import ContractTarget, demo_targets
+from leashbreak.targets import ContractTarget, demo_targets, interface_problem
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -24,7 +24,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.command == "report":
         data = json.loads(args.results.read_text())
-        args.html.write_text(render_html(data))
+        args.html.write_text(render_html(data, args.video))
         print(f"wrote {args.html}")
         return 0
 
@@ -32,7 +32,12 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "demo":
         targets = demo_targets(chain)
     else:
-        targets = [ContractTarget(chain, args.wasm.read_bytes(), args.wasm.stem)]
+        wasm = args.wasm.read_bytes()
+        if problem := interface_problem(wasm):
+            print(f"cannot attack this wallet as is: {problem}.", file=sys.stderr)
+            print("Write an adapter: see 'Test your own wallet' in the README.", file=sys.stderr)
+            return 2
+        targets = [ContractTarget(chain, wasm, args.wasm.stem)]
     attacks = [a for a in ATTACKS if not args.only or a.id in args.only]
     started = time.monotonic()
     print("Attacking on Stellar testnet. This takes a minute or two.\n", flush=True)
@@ -67,7 +72,9 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument("--version", action="version", version=__version__)
     commands = parser.add_subparsers(dest="command", required=True)
     demo = commands.add_parser("demo", help="attack the four bundled wallets")
-    attack = commands.add_parser("attack", help="attack your own contract account")
+    attack = commands.add_parser(
+        "attack", help="attack a contract account that has the expected interface"
+    )
     attack.add_argument("--wasm", type=Path, required=True, help="compiled wallet contract")
     for command in (demo, attack):
         command.add_argument("--only", nargs="+", choices=[a.id for a in ATTACKS], metavar="ID")
@@ -77,4 +84,5 @@ def _parser() -> argparse.ArgumentParser:
     report = commands.add_parser("report", help="turn a JSON result into a web page")
     report.add_argument("results", type=Path)
     report.add_argument("--html", type=Path, required=True)
+    report.add_argument("--video", help="address of a video to show on the page")
     return parser

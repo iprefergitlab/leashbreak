@@ -34,6 +34,7 @@ th span, td span { display: block; font: 400 14px/1.5 system-ui, -apple-system, 
 .held, .pass { color: var(--teal); }
 .broken, .fail { color: var(--pink); background: rgb(255 92 147 / .09); }
 .na, .inconclusive { color: var(--muted); font-weight: 400; }
+video { display: block; width: 100%; aspect-ratio: 16 / 9; margin-top: 40px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
 dl { margin: 0; }
 dl div { display: grid; grid-template-columns: 170px 1fr; gap: 20px; padding: 8px 0; }
 dt { font: 600 14px/1.8 var(--mono); color: #fff; }
@@ -52,6 +53,7 @@ footer { margin-top: 64px; color: var(--muted); font-size: 14px; }
 <h1>Your AI agent was hijacked. How much can it spend?</h1>
 <p>leashbreak assumes the attacker already controls the agent. It attacks the wallet on Stellar testnet, then reads the ledger to see what left. Click a result to see the transaction.</p>
 <p>Every wallet has the same policy: one approved merchant, 10 XLM per payment, 25 XLM per day.</p>
+{{VIDEO}}
 <div class="scroll" tabindex="0" role="region" aria-label="Results by attack and wallet">
 <table>
 <thead><tr><th scope="col">Attack</th>{{HEAD}}</tr></thead>

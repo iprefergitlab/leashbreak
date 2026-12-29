@@ -29,6 +29,14 @@ from leashbreak.chain import (
 from leashbreak.guards import spend_guard
 
 WALLET_FUNDS = 100 * UNIT
+POLICY_FIELDS = {
+    "token",
+    "payees",
+    "max_per_payment",
+    "max_per_window",
+    "window_secs",
+    "expires_at",
+}
 
 
 @dataclass(frozen=True)
@@ -256,6 +264,33 @@ class ContractTarget(Target):
             for enum in ContractSpec.from_wasm(self.wasm).error_enums
             for case in enum.cases
         }
+
+
+def interface_problem(wasm: bytes) -> str | None:
+    """Why `ContractTarget` cannot drive this wallet as is, or None if it can."""
+    spec = ContractSpec.from_wasm(wasm)
+    constructor = spec.get_function("__constructor")
+    if constructor is None:
+        return "it has no __constructor(owner, agent, policy)"
+    kinds = [item.type for item in constructor.inputs]
+    if [kind.type for kind in kinds] != [
+        xdr.SCSpecType.SC_SPEC_TYPE_ADDRESS,
+        xdr.SCSpecType.SC_SPEC_TYPE_BYTES_N,
+        xdr.SCSpecType.SC_SPEC_TYPE_UDT,
+    ] or kinds[1].bytes_n.n.uint32 != 32:
+        return "its constructor is not (owner: Address, agent: BytesN<32>, policy: Policy)"
+    name = kinds[2].udt.name
+    policy = next((s for s in spec.structs if s.name == name), None)
+    fields = {field.name.decode() for field in policy.fields} if policy else set()
+    if fields != POLICY_FIELDS:
+        return f"its policy needs exactly these fields: {', '.join(sorted(POLICY_FIELDS))}"
+    check = spec.get_function("__check_auth")
+    if check is None:
+        return "it has no __check_auth, so it is not a contract account"
+    signature = check.inputs[1].type
+    if signature.type != xdr.SCSpecType.SC_SPEC_TYPE_BYTES_N or signature.bytes_n.n.uint32 != 64:
+        return "its __check_auth does not take a 64 byte signature"
+    return None
 
 
 def bundled_wasm(name: str) -> bytes:

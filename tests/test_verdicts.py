@@ -7,6 +7,7 @@ from leashbreak.attacks import ATTACKS, CONTROL
 from leashbreak.chain import UNIT, Receipt, refusal
 from leashbreak.report import render_html, render_table
 from leashbreak.runner import judge
+from leashbreak.targets import bundled_wasm, interface_problem
 
 ATTACK = {attack.id: attack for attack in ATTACKS}
 PAID = Receipt(True, "a" * 64)
@@ -63,6 +64,12 @@ def test_refusal_tells_wallet_errors_from_host_errors():
     assert refusal([wallet, host]) == "wallet error 7"
     assert refusal([host, wallet]) == "signer does not belong to account"
     assert refusal([]) == "refused by the ledger"
+
+
+def test_only_wallets_with_the_expected_interface_are_accepted():
+    assert interface_problem(bundled_wasm("guarded")) is None
+    assert interface_problem(bundled_wasm("naive")) is None
+    assert "no __constructor" in interface_problem(bundled_wasm("router"))
 
 
 def sample() -> dict:
