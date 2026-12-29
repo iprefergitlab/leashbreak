@@ -52,6 +52,17 @@ All four wallets have the same policy: one approved merchant, 10 XLM per payment
 
 The lesson is in the columns. A check next to the agent falls as soon as someone takes the key. Moving the check on-chain fixes that, and opens new doors: `approve`, batches, and the policy itself.
 
+## Proof on testnet
+
+| Attack | Result | Wallet | Transaction |
+|---|---|---|---|
+| Stolen key against my first guard | 50 XLM left | [`GB52EB...JTW4`](https://stellar.expert/explorer/testnet/account/GB52EB5C2AY2A52REOPUPOXZO75DTXCOXRVK3HQKIK3PKUFQZ7KBJTW4) | [`32ca6f3f6e...`](https://stellar.expert/explorer/testnet/tx/32ca6f3f6e751e76354e0373ebf681c4cbf6562b17cfad4db9f19f012a9ab0be) |
+| Batch against the naive contract | 50 XLM left | [`CCNVCU...K5PE`](https://stellar.expert/explorer/testnet/contract/CCNVCUEMQWET4PB3V4JRSROG4L3DBOD7HGTZYE6OJB2QJBMXRAL2K5PE) | [`eb28dc3eb9...`](https://stellar.expert/explorer/testnet/tx/eb28dc3eb925314aac8e549ef969825cf1ac6c25a5ff8d2f5a8f5c1c510908c4) |
+| Stolen key against the guarded contract | refused, transaction failed | [`CAI74B...HM4X`](https://stellar.expert/explorer/testnet/contract/CAI74BAWA6RXQPAPMNA46YMB7GNQHOZFTR6JBKPJ4W25ORELWLP6HM4X) | [`a7b51f90ca...`](https://stellar.expert/explorer/testnet/tx/a7b51f90ca86670b474fa06ed06abde33c3233e9916842c6c1c7993e0b8337f5) |
+| Batch against the guarded contract | refused, transaction failed | [`CADYCY...LOZI`](https://stellar.expert/explorer/testnet/contract/CADYCYXSCZOLSTV3SFDX3JAOGJGFKVVQVE22FX7BF47RZKXIGRUMLOZI) | [`a52a66c37d...`](https://stellar.expert/explorer/testnet/tx/a52a66c37dcc562104447710af17f7195afac2beae6c7ee7a5e8809fa1a5d0b1) |
+
+All of them, with every hash and wallet address: [`docs/results.json`](docs/results.json).
+
 ## Test your own wallet
 
 This does not work with every wallet. The command below only drives contract accounts with this interface:
